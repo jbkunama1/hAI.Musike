@@ -1,51 +1,81 @@
-# hAI.Musike
+<div align="center">
 
-Musike als Docker-/Portainer-Stack für das externe Docker-Netzwerk `highfishNetwork`.
+# 🎵 hAI.Musike
 
-Upstream: https://github.com/Ernani1234/musike
-Image: `ghcr.io/jbkunama1/hai.musike:latest`
-Projektseite: [index.html](index.html)
+**Dein Musik-Player für YouTube Music – self-hosted im `highfishNetwork`** 🐟
 
-## Enthalten
+[![Build](https://github.com/jbkunama1/hAI.Musike/actions/workflows/build.yml/badge.svg)](https://github.com/jbkunama1/hAI.Musike/actions/workflows/build.yml)
+[![GHCR](https://img.shields.io/badge/ghcr.io-hai.musike-2496ED?logo=docker&logoColor=white)](https://github.com/jbkunama1/hAI.Musike/pkgs/container/hai.musike)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![Portainer](https://img.shields.io/badge/Portainer-Stack-13BEF9?logo=portainer&logoColor=white)
+![Arch](https://img.shields.io/badge/arch-amd64%20%7C%20arm64-success)
+![Daily](https://img.shields.io/badge/build-t%C3%A4glich%2003%3A30%20UTC-orange)
+![Netzwerk](https://img.shields.io/badge/network-highfishNetwork-0b7285)
+![Upstream](https://img.shields.io/badge/upstream-Ernani1234%2Fmusike-black?logo=github)
+![License](https://img.shields.io/badge/upstream%20license-MIT-yellow)
 
-- Original-Musike-Weboberfläche und Server, gebaut mit dem Upstream-Dockerfile.
-- Multi-Arch-Image für Linux amd64 und arm64.
-- Persistente Volumes für Bibliothek und Videocache.
-- Upstream-Healthcheck, Non-root-Laufzeit, rotierende Containerlogs.
-- Täglicher vollständiger Neubau mit aktuellem Upstream-Quellcode und frischen Basisimages/Build-Abhängigkeiten.
-- Separate statische Projektseite; sie ersetzt nicht die Musike-Weboberfläche.
+[🚀 Quick Start](#-quick-start) · [🔄 Updates](#-updates) · [💾 Daten & Backup](#-daten--backup) · [🛠️ Troubleshooting](#️-troubleshooting) · [🌐 Projektseite](index.html)
 
-## Installation mit Portainer
+</div>
 
-1. Den ersten erfolgreichen Workflow unter Actions abwarten.
-2. In GitHub beim GHCR-Paket die Sichtbarkeit prüfen. Für anonymes Pull muss das Paket öffentlich sein; sonst in Portainer passende GHCR-Zugangsdaten hinterlegen. Ein öffentliches Repository garantiert kein öffentliches Paket.
-3. Das Netzwerk `highfishNetwork` muss auf dem gewählten Docker-Endpunkt bereits existieren.
-4. In Portainer einen Stack `hai-musike` anlegen und `docker-compose.yml` einfügen, alternativ aus diesem Repository deployen.
-5. Optional Stack-Variable `MUSIKE_PORT` setzen, falls Hostport 4180 belegt ist.
-6. Stack deployen und `http://SERVER-IP:4180` öffnen.
+---
 
-Im selben Docker-Netzwerk erreicht ein Reverse Proxy die Anwendung unter `http://hai-musike:4180`. HTTPS und Zugriffsschutz am Proxy konfigurieren; nicht ungeschützt ins Internet stellen. Für reinen Proxybetrieb kann das `ports`-Mapping entfernt werden.
+## ✨ Was ist das?
 
-## Installation per CLI
+[Musike](https://github.com/Ernani1234/musike) ist ein Musik-Player für YouTube Music mit Web-Oberfläche (PWA), Audio- und Videomodus, Playlists, Favoriten und Verlauf. Dieses Repository liefert den **fertigen Docker-/Portainer-Stack** dazu: täglich frisch gebaut, in dein Docker-Netz `highfishNetwork` eingehängt und sofort startklar.
+
+| | Feature |
+|---|---|
+| 🐳 | Multi-Arch-Image für **amd64** und **arm64** (z. B. Raspberry Pi / DietPi) |
+| 🔁 | **Täglicher Neubau** mit aktuellem Upstream-Code (GitHub Actions → GHCR) |
+| 🌐 | Externes Netzwerk **`highfishNetwork`**, Reverse-Proxy-Ziel `hai-musike:4180` |
+| 💾 | Persistente Volumes für Bibliothek (`/data`) und Videocache (`/cache`) |
+| ❤️‍🩹 | Healthcheck auf `/api/health` und rotierende Logs |
+| 🏷️ | Watchtower-Opt-in-Label für optionale Auto-Updates |
+
+## 🧩 Architektur
+
+```mermaid
+flowchart LR
+  U["📱 Browser / PWA"] -->|HTTPS| RP["🛡️ Reverse Proxy"]
+  RP -->|highfishNetwork| M["🎵 hai-musike :4180"]
+  M --> D[("💾 musike-data /data")]
+  M --> C[("🗂️ musike-cache /cache")]
+  M -->|yt-dlp + FFmpeg| YT["▶️ YouTube"]
+  GH["🐙 GitHub Actions\n03:30 UTC"] -->|build + push| GHCR["📦 ghcr.io/jbkunama1/hai.musike"]
+  UP["🔧 Ernani1234/musike"] -->|Source| GH
+  GHCR -->|docker compose pull| M
+```
+
+## 🚀 Quick Start
+
+### 🧱 Portainer
+
+1. ✅ Ersten erfolgreichen Workflow unter [Actions](https://github.com/jbkunama1/hAI.Musike/actions) abwarten.
+2. 🔓 GHCR-Paket auf **Public** stellen oder in Portainer GHCR-Zugangsdaten hinterlegen.
+3. 🌐 Netzwerk `highfishNetwork` muss auf dem Endpunkt existieren.
+4. 📦 Stack `hai-musike` aus diesem Repository oder per Copy & Paste von `docker-compose.yml` anlegen.
+5. ⚙️ Optional `MUSIKE_PORT` setzen, falls `4180` belegt ist.
+6. 🎉 Deployen und `http://SERVER-IP:4180` öffnen.
+
+### 💻 CLI
 
 ```bash
 git clone https://github.com/jbkunama1/hAI.Musike.git
 cd hAI.Musike
-docker network inspect highfishNetwork
-# Nur falls das Netzwerk noch fehlt:
-# docker network create highfishNetwork
+docker network inspect highfishNetwork || docker network create highfishNetwork
 docker compose up -d
 ```
 
-## Tägliche Updates
+> 🔐 **Sicherheit:** Musike hat keine eigene Anmeldung. Stell es hinter einen HTTPS-Reverse-Proxy mit Zugriffsschutz oder ein VPN und nicht ungeschützt ins Internet. Für reinen Proxy-Betrieb kannst du das `ports`-Mapping entfernen.
 
-Der Workflow läuft täglich um 03:30 UTC (04:30 MEZ / 05:30 MESZ), zusätzlich bei Workflowänderungen und manuell per Actions > Build and publish Musike > Run workflow. GitHub kann geplante Läufe verzögern. Geplante Workflows öffentlicher Repositories können nach längerer Inaktivität deaktiviert werden; Actions im Blick behalten.
+## 🔄 Updates
 
-Jeder Lauf checkt den aktuellen Default-Branch von Ernani1234/musike aus und baut dessen Dockerfile ohne Buildcache. Das übernimmt auch Änderungen am Upstream-Dockerfile. Das ist bewusst ein bewegliches Upstream-Ziel und kein getesteter stabiler Releasekanal. Den verwendeten Commit dokumentieren Image-Label, SHA-Tag und Workflow-Zusammenfassung.
-
-Tags: `latest`, `upstream-<vollständige SHA>`, `build-<YYYYMMDD>-<Laufnummer>`. Auch derselbe Quellcommit kann durch aktualisierte Abhängigkeiten ein anderes Image ergeben. Für einen exakt fixierten Stand den Image-Digest verwenden.
-
-Ein täglicher Image-Build aktualisiert KEINEN laufenden Container. Serverupdate:
+| Was | Wann |
+|---|---|
+| 🏗️ Image-Build | täglich 03:30 UTC (04:30 MEZ / 05:30 MESZ), bei Workflow-Änderung, manuell per *Run workflow* |
+| 🏷️ Tags | `latest`, `upstream-<SHA>`, `build-<YYYYMMDD>-<Lauf>` |
+| ▶️ Container-Update | **manuell** oder optional per Watchtower |
 
 ```bash
 docker compose pull
@@ -53,36 +83,61 @@ docker compose up -d
 docker compose ps
 ```
 
-In Portainer den Stack mit erneutem Image-Pull aktualisieren. Ein automatisches Server-Redeployment oder Docker-Socket-Zugriff wird hier absichtlich nicht eingerichtet.
+🐙 **Watchtower (optional):** Der Container trägt das Label `com.centurylabs.watchtower.enable=true`. Es wirkt nur, wenn dein Watchtower mit `WATCHTOWER_LABEL_ENABLE=true` läuft. Plane den Lauf nach dem Build, z. B. 06:00 Uhr.
 
-## Daten und Backup
+> ⚠️ Der Build folgt bewusst dem aktuellen Upstream-Stand und ist kein getesteter Release-Kanal. Für einen festen Stand nimm einen `build-…`-Tag oder einen Image-Digest.
 
-| Volume | Containerpfad | Inhalt |
+## 💾 Daten & Backup
+
+| Volume | Pfad | Inhalt |
 |---|---|---|
-| musike-data | /data | Bibliothek, Playlists, Favoriten und Verlauf |
-| musike-cache | /cache | Videocache, standardmäßig maximal 2048 MB |
+| `musike-data` | `/data` | 📚 Bibliothek, Playlists, Favoriten, Verlauf |
+| `musike-cache` | `/cache` | 🎬 Videocache (Standard max. 2048 MB) |
 
-Compose/Portainer versieht Volumenamen normalerweise mit dem Stack-/Projektnamen. Vor Updates Bibliothek in Musike über Settings > Your data > Export sichern. Für Dateisicherungen den Container stoppen und das Datenvolume sichern. `docker compose down -v` löscht die Volumes und ist kein Updatebefehl.
+- 📤 Vor Updates in Musike unter **Settings → Your data → Export** sichern.
+- 🗄️ Für Dateisicherungen Container stoppen und das Volume kopieren.
+- 🚫 `docker compose down -v` löscht die Volumes und ist kein Update-Befehl.
 
-## Konfiguration und Fehlerdiagnose
+## ⚙️ Konfiguration
 
-- Region ist auf `DE` gesetzt. Die Musike-Oberfläche bleibt in den von Upstream unterstützten Sprachen; dies fügt keine deutsche Übersetzung hinzu.
-- Cachelimit: `MUSIKE_CACHE_MAX_MB` im Stack anpassen.
-- Healthcheck: `/api/health` auf internem Port 4180 (im Upstream-Dockerfile definiert).
-- Logs: `docker compose logs --tail=100 musike`.
-- Wiedergabeprobleme: yt-dlp in Musike unter Settings aktualisieren oder ein frisches Image ziehen. Manuelle Toolupdates im Container gehen bei Neuerstellung verloren.
-- YouTube kann Rechenzentrums-/VPN-IP-Adressen blockieren; Upstream empfiehlt einen Heimserver.
-- Bei `network highfishNetwork declared as external, but could not be found`: Netzwerk auf genau diesem Docker-Endpunkt prüfen.
-- Bei `denied` beim Image-Pull: erfolgreichen Build, Paketname und GHCR-Paketsichtbarkeit bzw. Registry-Anmeldung prüfen.
+| Variable | Wert | Zweck |
+|---|---|---|
+| `MUSIKE_PORT` | `4180` | Host-Port |
+| `MUSIKE_LOCATION` | `DE` | Region für YouTube-Music-Ergebnisse |
+| `MUSIKE_CACHE_MAX_MB` | `2048` | Limit des Videocaches |
+| `TZ` | `Europe/Berlin` | Zeitzone |
+| `YTDLP_EXTRA_ARGS` | *(optional)* | z. B. `--cookies /data/cookies.txt` bei Bot-Check |
 
-## Indexseite
+🇩🇪 Die Region `DE` ändert nur die Ergebnisse. Die Oberfläche bleibt in den von Upstream unterstützten Sprachen.
 
-`index.html` ist eine eigenständige, mobilfreundliche Dokumentations-/Projektseite. Lokal öffnen oder über einen statischen Webserver bereitstellen. GitHub Pages wird durch diese Dateien nicht automatisch aktiviert.
+## 🛠️ Troubleshooting
 
-## Herkunft und Rechte
+| Symptom | Lösung |
+|---|---|
+| `network highfishNetwork declared as external, but could not be found` | Netzwerk auf genau diesem Docker-Endpunkt anlegen oder prüfen |
+| `denied` beim Pull | Build abwarten, Paketname prüfen, Paket öffentlich stellen oder Registry-Login setzen |
+| Wiedergabe bricht ab | In Musike unter *Settings* yt-dlp aktualisieren oder frisches Image ziehen |
+| „Sign in to confirm you're not a bot“ | Heim-IP nutzen, VPN aus, ggf. Cookies per `YTDLP_EXTRA_ARGS` |
+| Container `unhealthy` | `docker compose logs --tail=100 musike` prüfen |
 
-Musike stammt von Ernani1234 und steht laut Upstream unter MIT-Lizenz. Der Build verwendet den Original-Quellbaum einschließlich der dortigen Lizenzdateien; dieses Repository enthält Deploymentkonfiguration, keine umbenannte Eigenentwicklung des Players. Upstream-Lizenz und rechtliche Hinweise: https://github.com/Ernani1234/musike#license und https://github.com/Ernani1234/musike#legal-notice. Beachte die Nutzungsbedingungen der Inhaltsanbieter und nutze nur Inhalte, für die du die erforderlichen Rechte hast.
+> 🏠 YouTube blockiert Rechenzentrums-IPs häufig. Ein Heimserver mit privater IP funktioniert in der Regel besser als ein VPS.
 
-## Prüfstatus
+## 🗂️ Repository
 
-Die Konfiguration ist vorbereitet. Ein erfolgreicher GitHub-Actions-Build und ein Wiedergabetest auf deinem Docker-Host müssen noch bestätigt werden.
+```text
+hAI.Musike/
+├─ 📄 docker-compose.yml        Portainer-Stack
+├─ 🏗️ .github/workflows/build.yml  täglicher GHCR-Build
+├─ 🌐 index.html                Projektseite (keine Player-Oberfläche)
+└─ 📘 README.md
+```
+
+## 🙏 Credits & Rechte
+
+Musike stammt von [Ernani1234](https://github.com/Ernani1234/musike) und steht laut Upstream unter MIT-Lizenz. Dieses Repository enthält nur die Deployment-Konfiguration. Beachte die [rechtlichen Hinweise](https://github.com/Ernani1234/musike#legal-notice) des Upstreams und die Nutzungsbedingungen der Inhaltsanbieter.
+
+<div align="center">
+
+🐟 Gebaut mit Liebe von **highfishAI** · Karlsruhe
+
+</div>
