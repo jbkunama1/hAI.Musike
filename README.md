@@ -135,9 +135,3 @@ hAI.Musike/
 ## 🙏 Credits & Rechte
 
 Musike stammt von [Ernani1234](https://github.com/Ernani1234/musike) und steht laut Upstream unter MIT-Lizenz. Dieses Repository enthält nur die Deployment-Konfiguration. Beachte die [rechtlichen Hinweise](https://github.com/Ernani1234/musike#legal-notice) des Upstreams und die Nutzungsbedingungen der Inhaltsanbieter.
-
-<div align="center">
-
-🐟 Gebaut mit Liebe von **highfishAI** · Karlsruhe
-
-</div>
